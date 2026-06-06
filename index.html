@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Star Cineplex — Experience Movies Like Never Before</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* ===== CSS VARIABLES ===== */
+:root {
+  --orange: #FF6B35;
+  --yellow: #FFD93D;
+  --teal: #4ECDC4;
+  --bg: #F8F9FA;
+  --card: #FFFFFF;
+  --text: #1F2937;
+  --text-light: #6B7280;
+  --success: #22C55E;
+  --orange-dark: #e85520;
+  --gradient: linear-gradient(135deg, #FF6B35, #FFD93D);
+  --gradient2: linear-gradient(135deg, #4ECDC4, #45b7d1);
+  --shadow: 0 20px 60px rgba(255,107,53,0.15);
+  --shadow-card: 0 8px 30px rgba(0,0,0,0.08);
+  --radius: 20px;
+  --radius-sm: 12px;
+}
+
+/* ===== RESET & BASE ===== */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  overflow-x: hidden;
+  cursor: none;
+}
+h1,h2,h3,h4,h5 { font-family: 'Poppins', sans-serif; }
+a { text-decoration: none; color: inherit; }
+button { cursor: none; font-family: 'DM Sans', sans-serif; border: none; outline: none; }
+img { display: block; max-width: 100%; }
+ul { list-style: none; }
+section { position: relative; }
+
+/* ===== CUSTOM CURSOR ===== */
+#cursor {
+  position: fixed; width: 12px; height: 12px;
+  background: var(--orange); border-radius: 50%;
+  pointer-events: none; z-index: 99999;
+  transform: translate(-50%,-50%);
+  transition: width .2s, height .2s, background .2s;
+  mix-blend-mode: multiply;
+}
+#cursor-ring {
+  position: fixed; width: 36px; height: 36px;
+  border: 2px solid var(--orange); border-radius: 50%;
+  pointer-events: none; z-index: 99998;
+  transform: translate(-50%,-50%);
+  transition: all .12s ease;
+  opacity: .5;
+}
+body:has(button:hover) #cursor,
+body:has(a:hover) #cursor { width: 20px; height: 20px; background: var(--yellow); }
+
+/* ===== SCROLL PROGRESS ===== */
+#scroll-progress {
+  position: fixed; top: 0; left: 0; height: 3px;
+  background: var(--gradient); z-index: 9999; width: 0%;
+  transition: width .1s;
+}
+
+/* ===== PARTICLES ===== */
+#particles {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 0; overflow: hidden;
+}
+.particle {
+  position: absolute; border-radius: 50%;
+  animation: floatParticle linear infinite;
+  opacity: .12;
+}
+
+@keyframes floatParticle {
+  0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+  10% { opacity: .12; }
+  90% { opacity: .12; }
+  100% { transform: translateY(-100px) rotate(720deg); opacity: 0; }
+}
+
+/* ===== NAVBAR ===== */
+#navbar {
+  position: fixed; top: 0; width: 100%; z-index: 1000;
+  padding: 18px 5%;
+  display: flex; align-items: center; justify-content: space-between;
+  transition: all .3s ease;
+  background: rgba(248,249,250,0);
+  backdrop-filter: blur(0px);
+}
+#navbar.scrolled {
+  background: rgba(255,255,255,0.92);
+  backdrop-filter: blur(20px);
+  box-shadow: 0 4px 30px rgba(0,0,0,0.08);
+  padding: 12px 5%;
+}
+.nav-logo {
+  display: flex; align-items: center; gap: 10px;
+  font-family: 'Poppins', sans-serif; font-weight: 800; font-size: 1.5rem;
+}
+.nav-logo .logo-icon {
+  width: 42px; height: 42px; background: var(--gradient);
+  border-radius: 12px; display: flex; align-items: center; justify-content: center;
+  font-size: 1.3rem; box-shadow: 0 4px 15px rgba(255,107,53,.4);
+}
+.nav-logo span { color: var(--orange); }
+.nav-links {
+  display: flex; align-items: center; gap: 36px;
+}
+.nav-links a {
+  font-weight: 500; font-size: .95rem; position: relative;
+  color: var(--text); transition: color .3s;
+}
+.nav-links a::after {
+  content: ''; position: absolute; bottom: -4px; left: 0;
+  width: 0; height: 2px; background: var(--orange);
+  transition: width .3s ease; border-radius: 2px;
+}
+.nav-links a:hover { color: var(--orange); }
+.nav-links a:hover::after { width: 100%; }
+.nav-cta {
+  background: var(--gradient); color: #fff;
+  padding: 10px 24px; border-radius: 50px;
+  font-weight: 600; font-size: .9rem;
+  box-shadow: 0 4px 20px rgba(255,107,53,.35);
+  transition: transform .2s, box-shadow .2s;
+}
+.nav-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(255,107,53,.5); }
+.hamburger {
+  display: none; flex-direction: column; gap: 5px;
+  background: none; padding: 8px;
+}
+.hamburger span {
+  display: block; width: 24px; height: 2px;
+  background: var(--text); border-radius: 2px;
+  transition: all .3s;
+}
+.mobile-menu {
+  display: none; position: fixed; top: 70px; left: 0; right: 0;
+  background: #fff; padding: 24px 5%; box-shadow: 0 20px 40px rgba(0,0,0,.1);
+  z-index: 999; flex-direction: column; gap: 20px;
+}
+.mobile-menu.open { display: flex; }
+.mobile-menu a { font-size: 1.1rem; font-weight: 600; color: var(--text); }
+
+/* ===== HERO ===== */
+#hero {
+  min-height: 100vh; display: flex; align-items: center;
+  position: relative; overflow: hidden;
+  background: linear-gradient(135deg, #fff5f0 0%, #fffbf0 50%, #f0fffe 100%);
+  padding: 120px 5% 60px;
+}
+.hero-bg-shapes {
+  position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+}
+.shape {
+  position: absolute; border-radius: 50%;
+  animation: shapePulse 6s ease-in-out infinite;
+}
+.shape-1 {
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(255,107,53,.12), transparent 70%);
+  top: -100px; right: -100px;
+}
+.shape-2 {
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(255,217,61,.15), transparent 70%);
+  bottom: -50px; left: 10%;
+  animation-delay: -2s;
+}
+.shape-3 {
+  width: 300px; height: 300px;
+  background: radial-gradient(circle, rgba(78,205,196,.12), transparent 70%);
+  top: 30%; right: 25%;
+  animation-delay: -4s;
+}
+@keyframes shapePulse {
+  0%,100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+
+.hero-content {
+  position: relative; z-index: 2; max-width: 680px;
+}
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(255,107,53,.1); color: var(--orange);
+  padding: 8px 18px; border-radius: 50px;
+  font-weight: 600; font-size: .85rem; margin-bottom: 28px;
+  border: 1px solid rgba(255,107,53,.2);
+  animation: fadeInUp .8s ease both;
+}
+.hero-badge .dot { width: 6px; height: 6px; background: var(--orange); border-radius: 50%; animation: blink 1.5s infinite; }
+@keyframes blink { 0%,100%{opacity:1}50%{opacity:.3} }
+
+.hero-title {
+  font-size: clamp(2.5rem, 6vw, 5rem); font-weight: 900; line-height: 1.05;
+  color: var(--text); margin-bottom: 24px;
+  animation: fadeInUp .8s .2s ease both;
+}
+.hero-title .highlight {
+  background: var(--gradient); -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent; background-clip: text;
+  position: relative;
+}
+.hero-subtitle {
+  font-size: 1.15rem; color: var(--text-light); line-height: 1.7;
+  margin-bottom: 40px; max-width: 500px;
+  animation: fadeInUp .8s .35s ease both;
+}
+.hero-btns {
+  display: flex; gap: 16px; flex-wrap: wrap;
+  animation: fadeInUp .8s .5s ease both;
+}
+.btn-primary {
+  background: var(--gradient); color: #fff;
+  padding: 16px 36px; border-radius: 50px;
+  font-weight: 700; font-size: 1rem;
+  box-shadow: 0 8px 30px rgba(255,107,53,.4);
+  transition: transform .2s, box-shadow .2s;
+  display: flex; align-items: center; gap: 10px;
+  animation: glowPulse 2.5s ease-in-out infinite;
+}
+.btn-primary:hover { transform: translateY(-3px); box-shadow: 0 16px 40px rgba(255,107,53,.55); }
+@keyframes glowPulse {
+  0%,100%{box-shadow:0 8px 30px rgba(255,107,53,.4)}
+  50%{box-shadow:0 8px 50px rgba(255,107,53,.7)}
+}
+.btn-secondary {
+  background: #fff; color: var(--text);
+  padding: 16px 36px; border-radius: 50px;
+  font-weight: 600; font-size: 1rem;
+  box-shadow: var(--shadow-card);
+  transition: all .2s;
+  display: flex; align-items: center; gap: 10px;
+  border: 2px solid transparent;
+}
+.btn-secondary:hover { border-color: var(--orange); color: var(--orange); transform: translateY(-2px); }
+
+.hero-stats {
+  display: flex; gap: 40px; margin-top: 56px;
+  animation: fadeInUp .8s .65s ease both;
+}
+.hero-stat { text-align: left; }
+.hero-stat .num { font-family: 'Poppins',sans-serif; font-weight: 800; font-size: 1.8rem; color: var(--orange); }
+.hero-stat .lbl { font-size: .82rem; color: var(--text-light); font-weight: 500; }
+
+.hero-visual {
+  position: absolute; right: 5%; top: 50%; transform: translateY(-50%);
+  width: 45%; max-width: 600px; z-index: 2;
+  animation: fadeInRight .9s .3s ease both;
+}
+.hero-cards-stack {
+  position: relative; height: 520px;
+}
+.hero-card {
+  position: absolute; background: #fff; border-radius: 24px;
+  box-shadow: 0 20px 60px rgba(0,0,0,.12);
+  overflow: hidden; transition: transform .3s;
+}
+.hero-card-main {
+  width: 260px; height: 360px;
+  top: 50%; left: 50%; transform: translate(-50%,-50%);
+  z-index: 3;
+}
+.hero-card-2 {
+  width: 220px; height: 300px;
+  top: 50%; left: 15%; transform: translateY(-60%) rotate(-8deg);
+  z-index: 2; filter: brightness(.95);
+}
+.hero-card-3 {
+  width: 220px; height: 300px;
+  top: 50%; right: 5%; transform: translateY(-40%) rotate(8deg);
+  z-index: 2; filter: brightness(.9);
+}
+.movie-poster-placeholder {
+  width: 100%; height: 75%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 4rem;
+}
+.p1 { background: linear-gradient(135deg,#667eea,#764ba2); }
+.p2 { background: linear-gradient(135deg,#f093fb,#f5576c); }
+.p3 { background: linear-gradient(135deg,#4facfe,#00f2fe); }
+.movie-info-mini { padding: 12px 16px; }
+.movie-info-mini .title { font-family:'Poppins',sans-serif; font-weight:700; font-size:.95rem; color:var(--text); }
+.movie-info-mini .genre { font-size:.78rem; color:var(--text-light); margin-top:3px; }
+.movie-info-mini .rating { display:flex;align-items:center;gap:4px;margin-top:6px;font-size:.82rem;font-weight:600;color:var(--yellow); }
+
+.floating-ticket {
+  position: absolute; background: var(--gradient);
+  color: #fff; padding: 12px 20px; border-radius: 14px;
+  font-family:'Poppins',sans-serif; font-weight:700; font-size:.88rem;
+  box-shadow: 0 8px 24px rgba(255,107,53,.4);
+  animation: floatTicket 3s ease-in-out infinite;
+  z-index: 4; white-space: nowrap;
+}
+.floating-ticket-1 { top: 8%; right: 20%; animation-delay: 0s; }
+.floating-ticket-2 { bottom: 12%; left: 5%; animation-delay: -1.5s; }
+@keyframes floatTicket {
+  0%,100%{transform:translateY(0) rotate(-2deg)}
+  50%{transform:translateY(-18px) rotate(2deg)}
+}
+@keyframes fadeInUp { from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:translateY(0)} }
+@keyframes fadeInRight { from{opacity:0;transform:translateX(60px)}to{opacity:1;transform:translateX(0)} }
+
+/* ===== SECTION COMMONS ===== */
+.section-tag {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(255,107,53,.1); color: var(--orange);
+  padding: 6px 16px; border-radius: 50px;
+  font-weight: 600; font-size: .82rem; margin-bottom: 16px;
+}
+.section-title {
+  font-size: clamp(2rem, 4vw, 3rem); font-weight: 800; color: var(--text);
+  line-height: 1.15; margin-bottom: 12px;
+}
+.section-subtitle { color: var(--text-light); font-size: 1.05rem; max-width: 560px; }
+.section-header { margin-bottom: 56px; }
+.section-header.center { text-align: center; display: flex; flex-direction: column; align-items: center; }
+.section-padding { padding: 100px 5%; }
+
+/* ===== NOW SHOWING ===== */
+#now-showing { background: var(--bg); }
+.movies-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 28px;
+}
+.movie-card {
+  background: var(--card); border-radius: var(--radius);
+  overflow: hidden; box-shadow: var(--shadow-card);
+  transition: transform .3s, box-shadow .3s;
+  position: relative;
+}
+.movie-card:hover { transform: translateY(-12px); box-shadow: 0 24px 60px rgba(255,107,53,.2); }
+.movie-card:hover .movie-poster img { transform: scale(1.08); }
+.movie-poster {
+  height: 320px; overflow: hidden; position: relative;
+}
+.movie-poster img { width:100%; height:100%; object-fit:cover; transition: transform .4s ease; }
+.movie-poster-bg {
+  width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 5rem;
+}
+.movie-badge {
+  position: absolute; top: 14px; left: 14px;
+  background: var(--orange); color: #fff;
+  padding: 4px 12px; border-radius: 50px; font-size: .75rem; font-weight: 700;
+}
+.movie-badge.new { background: var(--success); }
+.movie-badge.hot { background: #ef4444; }
+.movie-rating-pill {
+  position: absolute; top: 14px; right: 14px;
+  background: rgba(0,0,0,.6); backdrop-filter: blur(10px);
+  color: #fff; padding: 6px 12px; border-radius: 50px;
+  font-size: .8rem; font-weight: 700; display: flex; align-items: center; gap: 5px;
+}
+.movie-rating-pill .star { color: var(--yellow); }
+.movie-body { padding: 20px; }
+.movie-title { font-family:'Poppins',sans-serif; font-weight:700; font-size:1.1rem; color:var(--text); margin-bottom:8px; }
+.movie-meta { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:16px; }
+.movie-meta span {
+  font-size:.8rem; color:var(--text-light); background:var(--bg);
+  padding:4px 10px; border-radius:50px; display:flex;align-items:center;gap:4px;
+}
+.btn-book {
+  width: 100%; background: var(--gradient); color: #fff;
+  padding: 12px; border-radius: var(--radius-sm);
+  font-weight: 700; font-size: .9rem;
+  transition: transform .2s, box-shadow .2s;
+  box-shadow: 0 4px 15px rgba(255,107,53,.3);
+}
+.btn-book:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(255,107,53,.5); }
+
+/* ===== COMING SOON ===== */
+#coming-soon { background: linear-gradient(180deg,#fff5f0,#f8f9fa); overflow: hidden; }
+.carousel-wrapper { position: relative; }
+.carousel-track-outer { overflow: hidden; border-radius: var(--radius); }
+.carousel-track {
+  display: flex; gap: 24px;
+  transition: transform .5s cubic-bezier(.4,0,.2,1);
+  will-change: transform;
+}
+.coming-card {
+  min-width: 320px; background: var(--card); border-radius: var(--radius);
+  overflow: hidden; box-shadow: var(--shadow-card);
+  flex-shrink: 0; position: relative;
+}
+.coming-poster {
+  height: 200px; position: relative;
+  display: flex; align-items: center; justify-content: center; font-size: 5rem;
+}
+.coming-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,.7),transparent);
+}
+.coming-body { padding: 20px; }
+.coming-body .title { font-family:'Poppins',sans-serif;font-weight:700;font-size:1.1rem;color:var(--text); margin-bottom:6px; }
+.coming-body .genre { font-size:.83rem;color:var(--text-light);margin-bottom:14px; }
+.countdown { display:flex;gap:12px; }
+.cd-unit {
+  text-align: center; background: var(--bg); border-radius: 10px; padding: 8px 12px;
+}
+.cd-unit .num { font-family:'Poppins',sans-serif;font-weight:800;font-size:1.4rem;color:var(--orange); }
+.cd-unit .lbl { font-size:.68rem;color:var(--text-light);text-transform:uppercase;letter-spacing:.05em; }
+.carousel-btn {
+  position: absolute; top: 50%; transform: translateY(-50%);
+  width: 48px; height: 48px; background: #fff; border-radius: 50%;
+  box-shadow: 0 4px 20px rgba(0,0,0,.12); font-size: 1.2rem;
+  display: flex; align-items: center; justify-content: center;
+  z-index: 5; transition: all .2s;
+  color: var(--text);
+}
+.carousel-btn:hover { background: var(--orange); color: #fff; box-shadow: 0 6px 24px rgba(255,107,53,.35); }
+.carousel-prev { left: -24px; }
+.carousel-next { right: -24px; }
+
+/* ===== SHOWTIMES ===== */
+#showtimes { background: #fff; }
+.booking-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
+.booking-col label { font-family:'Poppins',sans-serif;font-weight:700;font-size:1rem;display:block;margin-bottom:14px;color:var(--text); }
+.cinema-options { display:flex;flex-direction:column;gap:10px; }
+.cinema-option {
+  display: flex; align-items: center; gap: 14px;
+  padding: 16px 20px; border-radius: var(--radius-sm);
+  background: var(--bg); transition: all .2s;
+  cursor: none;
+}
+.cinema-option input[type=radio] { accent-color: var(--orange); width:18px;height:18px; }
+.cinema-option:has(input:checked) { background: rgba(255,107,53,.08); border: 2px solid var(--orange); }
+.cinema-option .name { font-weight:600;font-size:.95rem; }
+.cinema-option .loc { font-size:.8rem;color:var(--text-light); }
+.time-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:12px; }
+.time-btn {
+  padding: 14px 10px; border-radius: var(--radius-sm); font-weight: 700;
+  font-size: .9rem; background: var(--bg); color: var(--text);
+  border: 2px solid transparent; transition: all .2s; text-align:center;
+}
+.time-btn.selected { background: var(--orange); color: #fff; border-color: var(--orange); box-shadow: 0 4px 16px rgba(255,107,53,.4); }
+.time-btn.unavailable { opacity:.4;cursor:not-allowed; }
+.time-btn:not(.unavailable):not(.selected):hover { border-color: var(--orange); color: var(--orange); }
+.time-btn .price { font-size:.72rem;font-weight:500;opacity:.8;margin-top:3px; }
+.movie-selector { margin-bottom: 32px; }
+.movie-select-grid { display:grid;grid-template-columns:1fr 1fr;gap:10px; }
+.movie-select-btn {
+  padding: 12px 16px; border-radius: var(--radius-sm);
+  background: var(--bg); border: 2px solid transparent;
+  font-weight: 600; font-size: .88rem; text-align:left;
+  transition: all .2s;
+}
+.movie-select-btn.active { background: rgba(255,107,53,.08);border-color:var(--orange);color:var(--orange); }
+
+/* ===== SEAT SELECTION ===== */
+#seats { background: linear-gradient(180deg,#f8f9fa,#fff5f0); }
+.seat-layout-wrap {
+  max-width: 700px; margin: 0 auto;
+}
+.screen-label {
+  text-align: center; margin-bottom: 40px;
+}
+.screen-bar {
+  height: 8px; border-radius: 50px;
+  background: linear-gradient(90deg, transparent, var(--orange), var(--yellow), var(--orange), transparent);
+  margin-bottom: 10px; box-shadow: 0 4px 24px rgba(255,107,53,.3);
+}
+.screen-text { font-size:.82rem;color:var(--text-light);font-weight:600;letter-spacing:.1em;text-transform:uppercase; }
+.seat-rows { display:flex;flex-direction:column;gap:10px; }
+.seat-row { display:flex;align-items:center;gap:8px; }
+.row-label { width:20px;font-size:.78rem;font-weight:700;color:var(--text-light);text-align:center;flex-shrink:0; }
+.seats-group { display:flex;gap:6px;flex:1;justify-content:center; }
+.seat {
+  width: 36px; height: 36px; border-radius: 8px 8px 4px 4px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: .65rem; font-weight: 700; cursor: none;
+  transition: transform .15s, box-shadow .15s;
+  border: 2px solid transparent;
+  position: relative;
+}
+.seat::after { content: ''; position:absolute; bottom: -3px; left: 4px; right: 4px; height: 4px; background: inherit; border-radius: 0 0 4px 4px; filter: brightness(.8); }
+.seat.regular { background: #E5E7EB; color: #6B7280; }
+.seat.premium { background: rgba(78,205,196,.15); border-color: var(--teal); color: var(--teal); }
+.seat.vip { background: rgba(255,217,61,.15); border-color: var(--yellow); color: #b7920a; }
+.seat.occupied { background: #F3F4F6; color: #D1D5DB; cursor: not-allowed; opacity: .5; }
+.seat.selected { background: var(--orange); color: #fff; border-color: var(--orange-dark); transform: scale(1.15); box-shadow: 0 4px 16px rgba(255,107,53,.45); }
+.seat:not(.occupied):not(.selected):hover { transform: scale(1.1); }
+.seat-gap { width: 20px; }
+
+.seat-legend { display:flex;gap:20px;flex-wrap:wrap;justify-content:center;margin:24px 0; }
+.legend-item { display:flex;align-items:center;gap:8px;font-size:.83rem;color:var(--text-light); }
+.legend-dot { width:14px;height:14px;border-radius:3px; }
+.seat-summary {
+  background: var(--card); border-radius: var(--radius);
+  padding: 24px; box-shadow: var(--shadow-card); margin-top: 32px;
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;
+}
+.seat-summary .selected-info { font-size:.95rem;color:var(--text-light); }
+.seat-summary .total { font-family:'Poppins',sans-serif;font-weight:800;font-size:1.5rem;color:var(--orange); }
+.btn-proceed {
+  background: var(--gradient); color: #fff;
+  padding: 14px 32px; border-radius: 50px;
+  font-weight: 700; font-size:1rem;
+  box-shadow: 0 6px 24px rgba(255,107,53,.4);
+  transition: transform .2s, box-shadow .2s;
+}
+.btn-proceed:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(255,107,53,.55); }
+
+/* ===== OFFERS ===== */
+#offers { background: #fff; }
+.offers-grid { display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:24px; }
+.offer-card {
+  border-radius: var(--radius); overflow: hidden;
+  position: relative; padding: 32px 28px; cursor: none;
+  transition: transform .3s;
+}
+.offer-card:hover { transform: translateY(-8px) scale(1.02); }
+.offer-card .icon { font-size: 3rem; margin-bottom: 16px; }
+.offer-card h3 { font-family:'Poppins',sans-serif;font-weight:700;font-size:1.2rem;margin-bottom:8px; }
+.offer-card p { font-size:.88rem;line-height:1.6;opacity:.85; }
+.offer-card .discount {
+  position: absolute; top: 20px; right: 20px;
+  background: rgba(255,255,255,.25); padding: 6px 14px; border-radius: 50px;
+  font-weight: 800; font-size: 1rem;
+}
+.offer-1 { background: linear-gradient(135deg,#FF6B35,#ff9966); color: #fff; }
+.offer-2 { background: linear-gradient(135deg,#4ECDC4,#44c9a0); color: #fff; }
+.offer-3 { background: linear-gradient(135deg,#FFD93D,#ffb347); color: #1F2937; }
+.offer-4 { background: linear-gradient(135deg,#a78bfa,#818cf8); color: #fff; }
+
+/* ===== FOOD & BEV ===== */
+#food { background: var(--bg); }
+.food-grid { display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:24px; }
+.food-card {
+  background: var(--card); border-radius: var(--radius);
+  padding: 24px; box-shadow: var(--shadow-card);
+  text-align: center; transition: transform .3s, box-shadow .3s;
+}
+.food-card:hover { transform: translateY(-6px); box-shadow: 0 20px 50px rgba(0,0,0,.1); }
+.food-emoji { font-size: 4rem; margin-bottom: 16px; display: block; }
+.food-card h4 { font-family:'Poppins',sans-serif;font-weight:700;font-size:1rem;margin-bottom:6px; }
+.food-card .desc { font-size:.82rem;color:var(--text-light);margin-bottom:14px; }
+.food-price { font-family:'Poppins',sans-serif;font-weight:800;font-size:1.2rem;color:var(--orange);margin-bottom:16px; }
+.qty-control { display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:14px; }
+.qty-btn {
+  width: 32px; height: 32px; border-radius: 50%;
+  border: 2px solid var(--orange); color: var(--orange);
+  font-size: 1.1rem; font-weight: 700; background: transparent;
+  display: flex;align-items:center;justify-content:center;
+  transition: all .2s;
+}
+.qty-btn:hover { background:var(--orange);color:#fff; }
+.qty { font-weight:700;font-size:1rem; }
+.btn-add { width:100%;background:rgba(255,107,53,.1);color:var(--orange);padding:10px;border-radius:var(--radius-sm);font-weight:700;font-size:.9rem;transition:all .2s; }
+.btn-add:hover { background:var(--orange);color:#fff; }
+.btn-add.added { background:var(--success);color:#fff; }
+.cart-badge {
+  position: fixed; bottom: 32px; right: 32px; z-index: 500;
+  background: var(--gradient); color: #fff;
+  width: 60px; height: 60px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.5rem; box-shadow: 0 8px 30px rgba(255,107,53,.5);
+  transition: transform .3s;
+}
+.cart-badge:hover { transform: scale(1.1) rotate(-5deg); }
+.cart-count {
+  position: absolute; top: -4px; right: -4px;
+  background: #ef4444; color: #fff;
+  width: 22px; height: 22px; border-radius: 50%;
+  font-size: .72rem; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* ===== MEMBERSHIP ===== */
+#membership { background: linear-gradient(135deg,#1F2937,#374151); color: #fff; overflow: hidden; }
+#membership .section-tag { background:rgba(255,107,53,.2);color:var(--yellow); }
+#membership .section-title { color: #fff; }
+#membership .section-subtitle { color:rgba(255,255,255,.7); }
+.membership-layout { display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center; }
+.membership-benefits { display:flex;flex-direction:column;gap:16px;margin-bottom:36px; }
+.benefit-item {
+  display: flex; align-items: center; gap: 16px;
+  background: rgba(255,255,255,.06); border-radius: var(--radius-sm);
+  padding: 16px 20px;
+  transition: background .2s;
+}
+.benefit-item:hover { background: rgba(255,255,255,.1); }
+.benefit-icon { width:44px;height:44px;border-radius:12px;background:var(--gradient);display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0; }
+.benefit-text .name { font-weight:700;font-size:.95rem; }
+.benefit-text .desc { font-size:.82rem;opacity:.65;margin-top:2px; }
+.membership-card {
+  background: linear-gradient(135deg,#FF6B35,#FFD93D);
+  border-radius: 28px; padding: 36px; position: relative; overflow: hidden;
+  box-shadow: 0 24px 60px rgba(255,107,53,.4);
+}
+.membership-card::before {
+  content:''; position:absolute; top:-60px;right:-60px;
+  width:200px;height:200px;border-radius:50%;
+  background:rgba(255,255,255,.15);
+}
+.membership-card::after {
+  content:''; position:absolute; bottom:-40px;left:-40px;
+  width:160px;height:160px;border-radius:50%;
+  background:rgba(255,255,255,.1);
+}
+.card-tier { font-size:.82rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;opacity:.8;margin-bottom:8px; }
+.card-name { font-family:'Poppins',sans-serif;font-weight:900;font-size:2.2rem;color:#fff;margin-bottom:4px; }
+.card-sub { font-size:.88rem;opacity:.8;margin-bottom:24px; }
+.card-price { display:flex;align-items:baseline;gap:6px;margin-bottom:28px; }
+.card-price .amount { font-family:'Poppins',sans-serif;font-weight:900;font-size:3rem;color:#fff; }
+.card-price .period { font-size:.9rem;opacity:.8; }
+.card-perks { display:flex;flex-direction:column;gap:10px;margin-bottom:28px; }
+.perk { display:flex;align-items:center;gap:10px;font-size:.88rem; }
+.perk .check { color:#fff;font-weight:700; }
+.btn-join {
+  width:100%;background:#fff;color:var(--orange);
+  padding:14px;border-radius:50px;font-weight:800;font-size:1rem;
+  transition:transform .2s,box-shadow .2s;
+}
+.btn-join:hover { transform:translateY(-2px);box-shadow:0 8px 30px rgba(0,0,0,.2); }
+
+/* ===== STATS ===== */
+#stats { background: var(--gradient); color: #fff; padding: 80px 5%; }
+.stats-grid { display:grid;grid-template-columns:repeat(4,1fr);gap:32px;text-align:center; }
+.stat-card { padding: 32px 24px; }
+.stat-number { font-family:'Poppins',sans-serif;font-weight:900;font-size:3.5rem;margin-bottom:8px; }
+.stat-label { font-size:.9rem;opacity:.85;font-weight:500; }
+
+/* ===== TESTIMONIALS ===== */
+#testimonials { background: #fff; overflow: hidden; }
+.testimonials-slider { position:relative; }
+.testimonials-track-outer { overflow:hidden; }
+.testimonials-track { display:flex;gap:24px;transition:transform .5s cubic-bezier(.4,0,.2,1); }
+.testimonial-card {
+  min-width: 360px; background: var(--bg); border-radius: var(--radius);
+  padding: 32px; flex-shrink: 0; position: relative;
+  box-shadow: var(--shadow-card);
+}
+.testimonial-card::before { content:'"';position:absolute;top:16px;left:24px;font-size:5rem;color:var(--orange);opacity:.15;font-family:'Poppins',sans-serif;font-weight:900;line-height:1; }
+.stars { color:var(--yellow);margin-bottom:14px; }
+.testimonial-text { font-size:.95rem;line-height:1.7;color:var(--text);margin-bottom:20px; }
+.testimonial-author { display:flex;align-items:center;gap:12px; }
+.avatar {
+  width:44px;height:44px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:1.2rem;
+  font-weight:700;color:#fff;flex-shrink:0;
+}
+.author-info .name { font-weight:700;font-size:.9rem; }
+.author-info .role { font-size:.78rem;color:var(--text-light); }
+.slider-dots { display:flex;justify-content:center;gap:8px;margin-top:32px; }
+.dot { width:8px;height:8px;border-radius:50%;background:#D1D5DB;cursor:none;transition:all .3s; }
+.dot.active { width:28px;border-radius:50px;background:var(--orange); }
+
+/* ===== FOOTER ===== */
+footer {
+  background: #1F2937; color: rgba(255,255,255,.75);
+  padding: 80px 5% 32px;
+}
+.footer-grid { display:grid;grid-template-columns:2fr 1fr 1fr 1.5fr;gap:48px;margin-bottom:60px; }
+.footer-brand .logo { font-family:'Poppins',sans-serif;font-weight:800;font-size:1.5rem;color:#fff;margin-bottom:14px;display:flex;align-items:center;gap:10px; }
+.footer-brand .logo .fi { width:36px;height:36px;background:var(--gradient);border-radius:10px;display:flex;align-items:center;justify-content:center; }
+.footer-brand p { font-size:.88rem;line-height:1.7;max-width:280px; }
+.footer-social { display:flex;gap:12px;margin-top:20px; }
+.social-btn {
+  width:40px;height:40px;border-radius:10px;
+  background:rgba(255,255,255,.08); display:flex;align-items:center;justify-content:center;
+  font-size:1.1rem; transition:all .25s;
+}
+.social-btn:hover { background:var(--orange);transform:translateY(-3px); }
+.footer-col h4 { font-family:'Poppins',sans-serif;font-weight:700;font-size:1rem;color:#fff;margin-bottom:20px; }
+.footer-col ul { display:flex;flex-direction:column;gap:10px; }
+.footer-col ul li a { font-size:.88rem;transition:color .2s; }
+.footer-col ul li a:hover { color:var(--orange); }
+.newsletter-input {
+  display:flex;gap:0;background:rgba(255,255,255,.08);border-radius:50px;overflow:hidden;margin-top:4px;
+}
+.newsletter-input input {
+  flex:1;background:none;border:none;outline:none;padding:12px 18px;color:#fff;font-size:.88rem;
+}
+.newsletter-input input::placeholder { color:rgba(255,255,255,.4); }
+.newsletter-input button { background:var(--orange);color:#fff;padding:12px 20px;font-weight:700;font-size:.85rem;transition:background .2s; }
+.newsletter-input button:hover { background:var(--orange-dark); }
+.footer-bottom { border-top:1px solid rgba(255,255,255,.1);padding-top:24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px; }
+.footer-bottom p { font-size:.82rem; }
+
+/* ===== REVEAL ANIMATIONS ===== */
+.reveal {
+  opacity: 0; transform: translateY(40px);
+  transition: opacity .7s ease, transform .7s ease;
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* ===== TOAST ===== */
+.toast {
+  position: fixed; bottom: 110px; right: 32px; z-index: 600;
+  background: var(--success); color: #fff;
+  padding: 14px 24px; border-radius: var(--radius-sm);
+  font-weight: 600; font-size: .9rem;
+  box-shadow: 0 8px 24px rgba(34,197,94,.4);
+  animation: slideInRight .3s ease, fadeOut .3s ease 2s forwards;
+}
+@keyframes slideInRight { from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1} }
+@keyframes fadeOut { to{opacity:0;transform:translateX(30px)} }
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:1024px) {
+  .hero-visual { display:none; }
+  .booking-layout { grid-template-columns:1fr; }
+  .membership-layout { grid-template-columns:1fr; }
+  .stats-grid { grid-template-columns:repeat(2,1fr); }
+  .footer-grid { grid-template-columns:1fr 1fr; }
+}
+@media(max-width:768px) {
+  .nav-links, .nav-cta { display:none; }
+  .hamburger { display:flex; }
+  .hero-stats { gap:24px; }
+  .stats-grid { grid-template-columns:1fr 1fr; }
+  .time-grid { grid-template-columns:repeat(2,1fr); }
+  .testimonial-card { min-width:300px; }
+  .footer-grid { grid-template-columns:1fr; }
+  .carousel-prev { left: -10px; }
+  .carousel-next { right: -10px; }
+  .seat { width:28px;height:28px;font-size:.55rem; }
+  .seat-gap { width:10px; }
+}
+@media(max-width:480px) {
+  .stats-grid { grid-template-columns:1fr 1fr; }
+  .stat-number { font-size:2.5rem; }
+  .movies-grid { grid-template-columns:1fr; }
+  .seat { width:24px;height:24px; }
+  .seats-group { gap:4px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Custom Cursor -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- Scroll Progress -->
+<div id="scroll-progress"></div>
+
+<!-- Particles -->
+<div id="particles"></div>
+
+<!-- Cart Badge -->
+<div class="cart-badge" id="cart-badge">🛒<span class="cart-count" id="cart-count">0</span></div>
+
+<!-- ===== NAVBAR ===== -->
+<nav id="navbar">
+  <div class="nav-logo">
+    <div class="logo-icon">🎬</div>
+    <span>Star <span>Cineplex</span></span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#now-showing">Movies</a></li>
+    <li><a href="#coming-soon">Coming Soon</a></li>
+    <li><a href="#showtimes">Cinemas</a></li>
+    <li><a href="#offers">Offers</a></li>
+    <li><a href="#membership">Membership</a></li>
+    <li><a href="#footer-contact">Contact</a></li>
+  </ul>
+  <a href="#showtimes" class="nav-cta">Book Now</a>
+  <button class="hamburger" id="hamburger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+<div class="mobile-menu" id="mobile-menu">
+  <a href="#now-showing">Movies</a>
+  <a href="#coming-soon">Coming Soon</a>
+  <a href="#showtimes">Cinemas</a>
+  <a href="#offers">Offers</a>
+  <a href="#membership">Membership</a>
+</div>
+
+<!-- ===== HERO ===== -->
+<section id="hero">
+  <div class="hero-bg-shapes">
+    <div class="shape shape-1"></div>
+    <div class="shape shape-2"></div>
+    <div class="shape shape-3"></div>
+  </div>
+
+  <div class="hero-content">
+    <div class="hero-badge"><span class="dot"></span> Now Playing — 12 New Movies This Week</div>
+    <h1 class="hero-title">
+      Experience<br>
+      Movies Like<br>
+      <span class="highlight">Never Before</span>
+    </h1>
+    <p class="hero-subtitle">Premium sound, crystal-clear screens, and luxury seating — all at Star Cineplex. Your ultimate cinema destination.</p>
+    <div class="hero-btns">
+      <a href="#showtimes" class="btn-primary">🎟️ Book Tickets</a>
+      <a href="#now-showing" class="btn-secondary">▶ Now Showing</a>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="num">1M+</div><div class="lbl">Tickets Sold</div></div>
+      <div class="hero-stat"><div class="num">50+</div><div class="lbl">Screens</div></div>
+      <div class="hero-stat"><div class="num">4.9★</div><div class="lbl">Avg Rating</div></div>
+    </div>
+  </div>
+
+  <div class="hero-visual">
+    <div class="hero-cards-stack">
+      <div class="floating-ticket floating-ticket-1">🎫 Tonight 7:15 PM</div>
+      <div class="hero-card hero-card-2">
+        <div class="movie-poster-placeholder p2">🦁</div>
+        <div class="movie-info-mini">
+          <div class="title">Kingdom Falls</div>
+          <div class="genre">Action</div>
+        </div>
+      </div>
+      <div class="hero-card hero-card-main">
+        <div class="movie-poster-placeholder p1">🚀</div>
+        <div class="movie-info-mini">
+          <div class="title">Stellar Odyssey</div>
+          <div class="genre">Sci-Fi · Adventure</div>
+          <div class="rating">★★★★★ 9.1</div>
+        </div>
+      </div>
+      <div class="hero-card hero-card-3">
+        <div class="movie-poster-placeholder p3">🌊</div>
+        <div class="movie-info-mini">
+          <div class="title">Ocean's Depth</div>
+          <div class="genre">Thriller</div>
+        </div>
+      </div>
+      <div class="floating-ticket floating-ticket-2">🍿 Combo ৳299</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== NOW SHOWING ===== -->
+<section id="now-showing" class="section-padding">
+  <div class="section-header reveal">
+    <div class="section-tag">🎬 Now Showing</div>
+    <h2 class="section-title">Currently in Theatres</h2>
+    <p class="section-subtitle">Catch the latest blockbusters on our premium screens with immersive Dolby Atmos sound.</p>
+  </div>
+  <div class="movies-grid" id="movies-grid"></div>
+</section>
+
+<!-- ===== COMING SOON ===== -->
+<section id="coming-soon" class="section-padding">
+  <div class="section-header reveal">
+    <div class="section-tag">🔮 Coming Soon</div>
+    <h2 class="section-title">Mark Your Calendar</h2>
+    <p class="section-subtitle">The most anticipated movies of the year are almost here.</p>
+  </div>
+  <div class="carousel-wrapper">
+    <div class="carousel-track-outer">
+      <div class="carousel-track" id="coming-track"></div>
+    </div>
+    <button class="carousel-btn carousel-prev" id="coming-prev">◀</button>
+    <button class="carousel-btn carousel-next" id="coming-next">▶</button>
+  </div>
+</section>
+
+<!-- ===== SHOWTIMES ===== -->
+<section id="showtimes" class="section-padding">
+  <div class="section-header center reveal">
+    <div class="section-tag">🕐 Book Tickets</div>
+    <h2 class="section-title">Choose Your Show</h2>
+    <p class="section-subtitle">Select your cinema, movie, and preferred showtime in seconds.</p>
+  </div>
+  <div class="booking-layout reveal">
+    <div>
+      <div class="movie-selector">
+        <label>Select Movie</label>
+        <div class="movie-select-grid" id="movie-select-grid"></div>
+      </div>
+      <div>
+        <label>Select Cinema</label>
+        <div class="cinema-options" id="cinema-options">
+          <label class="cinema-option"><input type="radio" name="cinema" value="bashundhara" checked><div><div class="name">Bashundhara City</div><div class="loc">📍 Panthapath, Dhaka</div></div></label>
+          <label class="cinema-option"><input type="radio" name="cinema" value="sks"><div><div class="name">SKS Tower</div><div class="loc">📍 Mohakhali, Dhaka</div></div></label>
+          <label class="cinema-option"><input type="radio" name="cinema" value="sony"><div><div class="name">Sony Square</div><div class="loc">📍 Badda, Dhaka</div></div></label>
+          <label class="cinema-option"><input type="radio" name="cinema" value="other"><div><div class="name">Star City Multiplex</div><div class="loc">📍 Uttara, Dhaka</div></div></label>
+        </div>
+      </div>
+    </div>
+    <div>
+      <label>Select Showtime</label>
+      <div class="time-grid" id="time-grid">
+        <button class="time-btn" onclick="selectTime(this,'10:30 AM','৳220')">10:30 AM<div class="price">৳220</div></button>
+        <button class="time-btn" onclick="selectTime(this,'1:45 PM','৳280')">1:45 PM<div class="price">৳280</div></button>
+        <button class="time-btn selected" onclick="selectTime(this,'4:30 PM','৳320')">4:30 PM<div class="price">৳320</div></button>
+        <button class="time-btn" onclick="selectTime(this,'7:15 PM','৳350')">7:15 PM<div class="price">৳350</div></button>
+        <button class="time-btn" onclick="selectTime(this,'10:00 PM','৳300')">10:00 PM<div class="price">৳300</div></button>
+        <button class="time-btn unavailable">SOLD OUT</button>
+      </div>
+      <div style="margin-top:32px;">
+        <label>Date</label>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;" id="date-grid"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SEAT SELECTION ===== -->
+<section id="seats" class="section-padding">
+  <div class="section-header center reveal">
+    <div class="section-tag">💺 Pick Your Seat</div>
+    <h2 class="section-title">Choose Your Spot</h2>
+    <p class="section-subtitle">Click on available seats to select. Multiple seats can be selected.</p>
+  </div>
+  <div class="seat-layout-wrap reveal">
+    <div class="screen-label">
+      <div class="screen-bar"></div>
+      <div class="screen-text">Screen — All eyes this way</div>
+    </div>
+    <div class="seat-rows" id="seat-rows"></div>
+    <div class="seat-legend">
+      <div class="legend-item"><div class="legend-dot" style="background:#E5E7EB;border:2px solid #D1D5DB"></div> Regular</div>
+      <div class="legend-item"><div class="legend-dot" style="background:rgba(78,205,196,.2);border:2px solid var(--teal)"></div> Premium</div>
+      <div class="legend-item"><div class="legend-dot" style="background:rgba(255,217,61,.2);border:2px solid var(--yellow)"></div> VIP</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#F3F4F6;border:2px solid #E5E7EB;opacity:.5"></div> Occupied</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--orange)"></div> Selected</div>
+    </div>
+    <div class="seat-summary">
+      <div>
+        <div class="selected-info">Selected: <span id="selected-seats-text">None</span></div>
+        <div style="font-size:.82rem;color:var(--text-light);margin-top:4px;">Show: 4:30 PM · Bashundhara City</div>
+      </div>
+      <div class="total">৳<span id="seat-total">0</span></div>
+      <button class="btn-proceed" onclick="proceedBooking()">Proceed to Payment →</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== OFFERS ===== -->
+<section id="offers" class="section-padding">
+  <div class="section-header center reveal">
+    <div class="section-tag">🎁 Special Offers</div>
+    <h2 class="section-title">Deals You'll Love</h2>
+    <p class="section-subtitle">Save more on every visit with our exclusive packages and discounts.</p>
+  </div>
+  <div class="offers-grid reveal">
+    <div class="offer-card offer-1">
+      <div class="icon">🎓</div>
+      <h3>Student Discount</h3>
+      <p>Valid student ID gets you 30% off on all weekday shows before 6 PM.</p>
+      <div class="discount">30% OFF</div>
+    </div>
+    <div class="offer-card offer-2">
+      <div class="icon">💑</div>
+      <h3>Couple Package</h3>
+      <p>Two premium seats + two large combos for a special price. Date night sorted!</p>
+      <div class="discount">৳599</div>
+    </div>
+    <div class="offer-card offer-3">
+      <div class="icon">👨‍👩‍👧‍👦</div>
+      <h3>Family Combo</h3>
+      <p>4 tickets + 2 large popcorns + 4 drinks. Bring the whole family together.</p>
+      <div class="discount">৳1299</div>
+    </div>
+    <div class="offer-card offer-4">
+      <div class="icon">👑</div>
+      <h3>Premium Membership</h3>
+      <p>Unlock unlimited perks, priority booking, and exclusive screenings year-round.</p>
+      <div class="discount">FREE SNACK</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FOOD & BEV ===== -->
+<section id="food" class="section-padding">
+  <div class="section-header center reveal">
+    <div class="section-tag">🍿 Food & Drinks</div>
+    <h2 class="section-title">Upgrade Your Experience</h2>
+    <p class="section-subtitle">Add snacks and drinks to your order for the ultimate movie night.</p>
+  </div>
+  <div class="food-grid" id="food-grid"></div>
+</section>
+
+<!-- ===== MEMBERSHIP ===== -->
+<section id="membership" class="section-padding">
+  <div class="membership-layout">
+    <div class="reveal">
+      <div class="section-tag">⭐ Membership</div>
+      <h2 class="section-title" style="color:#fff">Cinema Without Limits</h2>
+      <p class="section-subtitle" style="color:rgba(255,255,255,.7);margin-bottom:36px;">Join 500K+ members enjoying premium cinema benefits every single month.</p>
+      <div class="membership-benefits">
+        <div class="benefit-item"><div class="benefit-icon">⚡</div><div class="benefit-text"><div class="name" style="color:#fff">Priority Booking</div><div class="desc">Get tickets 48 hours before public release</div></div></div>
+        <div class="benefit-item"><div class="benefit-icon">🎟️</div><div class="benefit-text"><div class="name" style="color:#fff">Discounted Tickets</div><div class="desc">Save up to 40% on all shows and formats</div></div></div>
+        <div class="benefit-item"><div class="benefit-icon">🍿</div><div class="benefit-text"><div class="name" style="color:#fff">Free Snacks Monthly</div><div class="desc">1 free large combo every month, automatically</div></div></div>
+        <div class="benefit-item"><div class="benefit-icon">🎬</div><div class="benefit-text"><div class="name" style="color:#fff">Exclusive Screenings</div><div class="desc">Private premieres, Q&As with directors</div></div></div>
+      </div>
+    </div>
+    <div class="reveal">
+      <div class="membership-card">
+        <div class="card-tier">⭐ Gold Membership</div>
+        <div class="card-name">STAR PASS</div>
+        <div class="card-sub">Everything you need for movie lovers</div>
+        <div class="card-price"><span class="amount">৳499</span><span class="period">/month</span></div>
+        <div class="card-perks">
+          <div class="perk"><span class="check">✓</span> 2 free tickets every month</div>
+          <div class="perk"><span class="check">✓</span> Unlimited 4DX upgrades</div>
+          <div class="perk"><span class="check">✓</span> Free large popcorn combo</div>
+          <div class="perk"><span class="check">✓</span> Priority seat selection</div>
+          <div class="perk"><span class="check">✓</span> Exclusive member screenings</div>
+          <div class="perk"><span class="check">✓</span> Birthday month bonus</div>
+        </div>
+        <button class="btn-join" onclick="showToast('🎉 Welcome to Star Pass! Redirecting...')">Get Star Pass Now</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== STATS ===== -->
+<section id="stats">
+  <div class="stats-grid">
+    <div class="stat-card reveal"><div class="stat-number" data-target="1000000" data-suffix="M+">0</div><div class="stat-label">Tickets Sold</div></div>
+    <div class="stat-card reveal"><div class="stat-number" data-target="50" data-suffix="+">0</div><div class="stat-label">Premium Screens</div></div>
+    <div class="stat-card reveal"><div class="stat-number" data-target="100" data-suffix="+">0</div><div class="stat-label">Movies Monthly</div></div>
+    <div class="stat-card reveal"><div class="stat-number" data-target="500000" data-suffix="K+">0</div><div class="stat-label">Happy Members</div></div>
+  </div>
+</section>
+
+<!-- ===== TESTIMONIALS ===== -->
+<section id="testimonials" class="section-padding">
+  <div class="section-header center reveal">
+    <div class="section-tag">💬 Reviews</div>
+    <h2 class="section-title">What Our Guests Say</h2>
+  </div>
+  <div class="testimonials-slider reveal">
+    <div class="testimonials-track-outer">
+      <div class="testimonials-track" id="testimonials-track"></div>
+    </div>
+    <div class="slider-dots" id="testimonial-dots"></div>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer id="footer-contact">
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="logo"><div class="fi">🎬</div>Star Cineplex</div>
+      <p>Bangladesh's most loved cinema chain. Bringing world-class entertainment with cutting-edge technology since 2010.</p>
+      <div class="footer-social">
+        <a href="#" class="social-btn">📘</a>
+        <a href="#" class="social-btn">📸</a>
+        <a href="#" class="social-btn">🐦</a>
+        <a href="#" class="social-btn">▶</a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Quick Links</h4>
+      <ul>
+        <li><a href="#now-showing">Now Showing</a></li>
+        <li><a href="#coming-soon">Coming Soon</a></li>
+        <li><a href="#showtimes">Book Tickets</a></li>
+        <li><a href="#offers">Offers</a></li>
+        <li><a href="#membership">Membership</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Locations</h4>
+      <ul>
+        <li><a href="#">Bashundhara City</a></li>
+        <li><a href="#">SKS Tower</a></li>
+        <li><a href="#">Sony Square</a></li>
+        <li><a href="#">Star City Multiplex</a></li>
+        <li><a href="#">Sylhet Branch</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Newsletter</h4>
+      <p style="font-size:.85rem;margin-bottom:14px;">Get first access to new movies, special offers, and events.</p>
+      <div class="newsletter-input">
+        <input type="email" placeholder="your@email.com">
+        <button onclick="showToast('📩 You\'re subscribed!')">Subscribe</button>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2026 Star Cineplex. All rights reserved.</p>
+    <p>Privacy Policy · Terms of Service · Cookie Policy</p>
+  </div>
+</footer>
+
+<script>
+// ===== CURSOR =====
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+document.addEventListener('mousemove', e => {
+  cursor.style.left = e.clientX + 'px';
+  cursor.style.top = e.clientY + 'px';
+  setTimeout(() => {
+    ring.style.left = e.clientX + 'px';
+    ring.style.top = e.clientY + 'px';
+  }, 80);
+});
+
+// ===== SCROLL PROGRESS =====
+window.addEventListener('scroll', () => {
+  const s = document.documentElement.scrollTop;
+  const h = document.documentElement.scrollHeight - window.innerHeight;
+  document.getElementById('scroll-progress').style.width = (s / h * 100) + '%';
+  document.getElementById('navbar').classList.toggle('scrolled', s > 50);
+});
+
+// ===== PARTICLES =====
+const particlesEl = document.getElementById('particles');
+const colors = ['#FF6B35','#FFD93D','#4ECDC4','#ff9966','#a78bfa'];
+for (let i = 0; i < 18; i++) {
+  const p = document.createElement('div');
+  p.className = 'particle';
+  const size = Math.random() * 16 + 6;
+  p.style.cssText = `
+    width:${size}px;height:${size}px;
+    background:${colors[Math.floor(Math.random()*colors.length)]};
+    left:${Math.random()*100}%;
+    animation-duration:${Math.random()*20+15}s;
+    animation-delay:${Math.random()*-20}s;
+  `;
+  particlesEl.appendChild(p);
+}
+
+// ===== MOBILE MENU =====
+document.getElementById('hamburger').addEventListener('click', () => {
+  document.getElementById('mobile-menu').classList.toggle('open');
+});
+
+// ===== MOVIES DATA =====
+const movies = [
+  { emoji:'🚀', bg:'linear-gradient(135deg,#667eea,#764ba2)', title:'Stellar Odyssey', genre:'Sci-Fi', duration:'2h 28m', rating:'9.1', badge:'HOT', badgeClass:'hot' },
+  { emoji:'🦁', bg:'linear-gradient(135deg,#f093fb,#f5576c)', title:'Kingdom Falls', genre:'Action', duration:'2h 05m', rating:'8.4', badge:'NEW', badgeClass:'new' },
+  { emoji:'🌊', bg:'linear-gradient(135deg,#4facfe,#00f2fe)', title:"Ocean's Depth", genre:'Thriller', duration:'1h 58m', rating:'8.7', badge:'', badgeClass:'' },
+  { emoji:'🧙', bg:'linear-gradient(135deg,#43e97b,#38f9d7)', title:'The Last Wizard', genre:'Fantasy', duration:'2h 35m', rating:'9.3', badge:'HOT', badgeClass:'hot' },
+  { emoji:'💀', bg:'linear-gradient(135deg,#fa709a,#fee140)', title:'Dead of Winter', genre:'Horror', duration:'1h 52m', rating:'7.8', badge:'NEW', badgeClass:'new' },
+  { emoji:'🤖', bg:'linear-gradient(135deg,#a18cd1,#fbc2eb)', title:'Chrome Hearts', genre:'Sci-Fi', duration:'2h 15m', rating:'8.9', badge:'', badgeClass:'' },
+];
+
+const moviesGrid = document.getElementById('movies-grid');
+movies.forEach(m => {
+  moviesGrid.innerHTML += `
+  <div class="movie-card">
+    <div class="movie-poster">
+      <div class="movie-poster-bg" style="background:${m.bg}">${m.emoji}</div>
+      ${m.badge ? `<div class="movie-badge ${m.badgeClass}">${m.badge}</div>` : ''}
+      <div class="movie-rating-pill"><span class="star">★</span>${m.rating}</div>
+    </div>
+    <div class="movie-body">
+      <div class="movie-title">${m.title}</div>
+      <div class="movie-meta">
+        <span>🎭 ${m.genre}</span>
+        <span>⏱ ${m.duration}</span>
+      </div>
+      <button class="btn-book" onclick="showToast('🎟️ Booking ${m.title}...')">Book Now</button>
+    </div>
+  </div>`;
+});
+
+// Movie select in booking
+const movieSelectGrid = document.getElementById('movie-select-grid');
+movies.slice(0,4).forEach((m, i) => {
+  const btn = document.createElement('button');
+  btn.className = 'movie-select-btn' + (i===0?' active':'');
+  btn.textContent = m.emoji + ' ' + m.title;
+  btn.onclick = function() {
+    document.querySelectorAll('.movie-select-btn').forEach(b=>b.classList.remove('active'));
+    this.classList.add('active');
+  };
+  movieSelectGrid.appendChild(btn);
+});
+
+// ===== COMING SOON =====
+const comingMovies = [
+  { emoji:'🐉', bg:'linear-gradient(135deg,#ff6b35,#ffd93d)', title:'Dragon Dynasty', genre:'Epic Fantasy', days:12, hours:4, mins:22 },
+  { emoji:'🌑', bg:'linear-gradient(135deg,#1a1a2e,#16213e)', title:'Dark Horizon', genre:'Sci-Fi Thriller', days:24, hours:8, mins:15 },
+  { emoji:'🎭', bg:'linear-gradient(135deg,#c471ed,#f64f59)', title:'The Masquerade', genre:'Mystery Drama', days:5, hours:16, mins:40 },
+  { emoji:'🏔️', bg:'linear-gradient(135deg,#4facfe,#00f2fe)', title:'Summit', genre:'Adventure', days:31, hours:2, mins:55 },
+  { emoji:'👾', bg:'linear-gradient(135deg,#43e97b,#38f9d7)', title:'Pixel Wars', genre:'Action Comedy', days:18, hours:11, mins:33 },
+];
+
+const comingTrack = document.getElementById('coming-track');
+comingMovies.forEach(m => {
+  comingTrack.innerHTML += `
+  <div class="coming-card">
+    <div class="coming-poster" style="background:${m.bg}">
+      <div style="font-size:5rem">${m.emoji}</div>
+      <div class="coming-overlay"></div>
+    </div>
+    <div class="coming-body">
+      <div class="title">${m.title}</div>
+      <div class="genre">${m.genre}</div>
+      <div class="countdown">
+        <div class="cd-unit"><div class="num">${m.days}</div><div class="lbl">Days</div></div>
+        <div class="cd-unit"><div class="num">${m.hours}</div><div class="lbl">Hrs</div></div>
+        <div class="cd-unit"><div class="num">${m.mins}</div><div class="lbl">Min</div></div>
+      </div>
+    </div>
+  </div>`;
+});
+
+// Carousel logic
+let comingPos = 0;
+const comingItemW = 344;
+function updateComingCarousel() {
+  const maxPos = (comingMovies.length - 3) * comingItemW;
+  comingPos = Math.max(0, Math.min(comingPos, maxPos));
+  document.getElementById('coming-track').style.transform = `translateX(-${comingPos}px)`;
+}
+document.getElementById('coming-prev').onclick = () => { comingPos -= comingItemW; updateComingCarousel(); };
+document.getElementById('coming-next').onclick = () => { comingPos += comingItemW; updateComingCarousel(); };
+setInterval(() => { comingPos += comingItemW; if(comingPos > (comingMovies.length-3)*comingItemW) comingPos=0; updateComingCarousel(); }, 4000);
+
+// ===== DATE SELECTION =====
+const dateGrid = document.getElementById('date-grid');
+const days = ['Today','Tomorrow','Sat','Sun','Mon','Tue'];
+const dates = ['4 Jun','5 Jun','6 Jun','7 Jun','8 Jun','9 Jun'];
+days.forEach((d, i) => {
+  const btn = document.createElement('button');
+  btn.style.cssText = `padding:12px 16px;border-radius:12px;background:${i===0?'var(--orange)':'var(--bg)'};color:${i===0?'#fff':'var(--text)'};border:2px solid ${i===0?'var(--orange)':'transparent'};font-weight:700;font-size:.82rem;text-align:center;transition:all .2s;`;
+  btn.innerHTML = `<div>${d}</div><div style="font-size:.72rem;opacity:.75;font-weight:400">${dates[i]}</div>`;
+  btn.onclick = function() {
+    dateGrid.querySelectorAll('button').forEach(b=>{b.style.background='var(--bg)';b.style.color='var(--text)';b.style.borderColor='transparent';});
+    this.style.background='var(--orange)';this.style.color='#fff';this.style.borderColor='var(--orange)';
+  };
+  dateGrid.appendChild(btn);
+});
+
+// ===== SHOWTIME =====
+function selectTime(btn, time, price) {
+  document.querySelectorAll('.time-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+
+// ===== SEAT SELECTION =====
+const seatConfig = [
+  { label:'A', type:'vip',     count:8,  price:500, occupied:[2,5] },
+  { label:'B', type:'vip',     count:8,  price:500, occupied:[1,6] },
+  { label:'C', type:'premium', count:10, price:350, occupied:[3,7,9] },
+  { label:'D', type:'premium', count:10, price:350, occupied:[2,5,8] },
+  { label:'E', type:'regular', count:12, price:220, occupied:[1,4,7,10] },
+  { label:'F', type:'regular', count:12, price:220, occupied:[2,6,9,11] },
+  { label:'G', type:'regular', count:12, price:220, occupied:[3,5,8] },
+];
+let selectedSeats = {};
+const seatRows = document.getElementById('seat-rows');
+
+seatConfig.forEach(row => {
+  const rowEl = document.createElement('div');
+  rowEl.className = 'seat-row';
+  rowEl.innerHTML = `<div class="row-label">${row.label}</div>`;
+  const group = document.createElement('div');
+  group.className = 'seats-group';
+  // Split for aisle
+  const half = Math.floor(row.count / 2);
+  for (let i = 1; i <= row.count; i++) {
+    if (i === half + 1) {
+      const gap = document.createElement('div');
+      gap.className = 'seat-gap';
+      group.appendChild(gap);
+    }
+    const seat = document.createElement('div');
+    const isOcc = row.occupied.includes(i);
+    seat.className = `seat ${row.type}${isOcc ? ' occupied' : ''}`;
+    const id = `${row.label}${i}`;
+    seat.dataset.id = id;
+    seat.dataset.price = row.price;
+    seat.title = `${id} — ${row.type} ৳${row.price}`;
+    if (!isOcc) {
+      seat.onclick = function() { toggleSeat(this); };
+    }
+    group.appendChild(seat);
+  }
+  rowEl.appendChild(group);
+  seatRows.appendChild(rowEl);
+});
+
+function toggleSeat(el) {
+  const id = el.dataset.id;
+  const price = parseInt(el.dataset.price);
+  if (el.classList.contains('selected')) {
+    el.classList.remove('selected');
+    delete selectedSeats[id];
+  } else {
+    el.classList.add('selected');
+    selectedSeats[id] = price;
+  }
+  updateSeatSummary();
+}
+function updateSeatSummary() {
+  const ids = Object.keys(selectedSeats);
+  const total = Object.values(selectedSeats).reduce((a,b)=>a+b,0);
+  document.getElementById('selected-seats-text').textContent = ids.length ? ids.join(', ') : 'None';
+  document.getElementById('seat-total').textContent = total;
+}
+function proceedBooking() {
+  const ids = Object.keys(selectedSeats);
+  if (!ids.length) { showToast('⚠️ Please select at least one seat!'); return; }
+  showToast(`🎉 ${ids.length} seat(s) booked! Proceeding to payment...`);
+}
+
+// ===== FOOD & BEV =====
+const foodItems = [
+  { emoji:'🍿', name:'Classic Popcorn', desc:'Salted or caramel, large size', price:180 },
+  { emoji:'🌮', name:'Loaded Nachos', desc:'With cheese dip & jalapeños', price:220 },
+  { emoji:'🥤', name:'Jumbo Soft Drink', desc:'Pepsi, 7UP, or Mountain Dew', price:130 },
+  { emoji:'🎉', name:'Movie Combo', desc:'Popcorn + Nachos + 2 Drinks', price:450 },
+  { emoji:'🍔', name:'Cinema Burger', desc:'Chicken or beef with fries', price:280 },
+  { emoji:'🍫', name:'Choco Brownie', desc:'Warm with vanilla ice cream', price:160 },
+  { emoji:'☕', name:'Hot Beverages', desc:'Coffee, Latte, or Hot Choco', price:150 },
+  { emoji:'🍦', name:'Ice Cream Tub', desc:'4 assorted flavors, shareable', price:200 },
+];
+let cartTotal = 0, cartItems = 0;
+const foodGrid = document.getElementById('food-grid');
+foodItems.forEach(item => {
+  const card = document.createElement('div');
+  card.className = 'food-card';
+  card.innerHTML = `
+    <span class="food-emoji">${item.emoji}</span>
+    <h4>${item.name}</h4>
+    <p class="desc">${item.desc}</p>
+    <div class="food-price">৳${item.price}</div>
+    <div class="qty-control">
+      <button class="qty-btn" onclick="changeQty(this,-1)">−</button>
+      <span class="qty">0</span>
+      <button class="qty-btn" onclick="changeQty(this,1)">+</button>
+    </div>
+    <button class="btn-add" data-price="${item.price}" onclick="addToCart(this, ${item.price})">Add to Cart</button>
+  `;
+  foodGrid.appendChild(card);
+});
+function changeQty(btn, delta) {
+  const qtyEl = btn.parentElement.querySelector('.qty');
+  let q = parseInt(qtyEl.textContent) + delta;
+  qtyEl.textContent = Math.max(0, q);
+}
+function addToCart(btn, price) {
+  const qty = parseInt(btn.previousElementSibling.querySelector('.qty').textContent) || 1;
+  cartTotal += price * qty;
+  cartItems += qty;
+  document.getElementById('cart-count').textContent = cartItems;
+  btn.textContent = '✓ Added!';
+  btn.classList.add('added');
+  setTimeout(() => { btn.textContent = 'Add to Cart'; btn.classList.remove('added'); }, 1500);
+  showToast(`🛒 Item added to cart!`);
+}
+
+// ===== STATS COUNTER =====
+function animateCounter(el) {
+  const target = parseInt(el.dataset.target);
+  const suffix = el.dataset.suffix;
+  let start = 0;
+  const duration = 2000;
+  const step = (timestamp) => {
+    if (!start) start = timestamp;
+    const progress = Math.min((timestamp - start) / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    let val = Math.floor(eased * target);
+    if (target >= 1000000) el.textContent = (val/1000000).toFixed(1) + suffix;
+    else if (target >= 1000) el.textContent = (val/1000).toFixed(0) + suffix;
+    else el.textContent = val + suffix;
+    if (progress < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+// ===== TESTIMONIALS =====
+const testimonials = [
+  { text:"The 4DX experience at Star Cineplex is absolutely unreal. Seats that move with the action, water effects, wind — I felt like I was inside the film!", name:"Rafi Ahmed", role:"Premium Member · 3 years", rating:5, color:"#FF6B35" },
+  { text:"Booking is seamless, seat selection is intuitive, and the staff are genuinely friendly. This is how cinema should feel everywhere.", name:"Priya Sharma", role:"Gold Member · 2 years", rating:5, color:"#4ECDC4" },
+  { text:"The VIP lounge experience with recliner seats and server-to-seat food service is worth every taka. Pure luxury.", name:"Tanvir Hassan", role:"Star Pass Member", rating:5, color:"#a78bfa" },
+  { text:"Watching Stellar Odyssey here was a life-changing audio experience. Dolby Atmos at its absolute finest.", name:"Nadia Islam", role:"Regular Visitor", rating:5, color:"#FFD93D" },
+  { text:"The family combo is incredible value, and kids get a special surprise pack. My children absolutely love coming here!", name:"Kabir & Family", role:"Family Plan Member", rating:5, color:"#22C55E" },
+];
+let testPos = 0;
+const testTrack = document.getElementById('testimonials-track');
+const testDots = document.getElementById('testimonial-dots');
+testimonials.forEach((t, i) => {
+  testTrack.innerHTML += `
+  <div class="testimonial-card">
+    <div class="stars">${'★'.repeat(t.rating)}</div>
+    <p class="testimonial-text">"${t.text}"</p>
+    <div class="testimonial-author">
+      <div class="avatar" style="background:${t.color}">${t.name[0]}</div>
+      <div class="author-info"><div class="name">${t.name}</div><div class="role">${t.role}</div></div>
+    </div>
+  </div>`;
+  const dot = document.createElement('div');
+  dot.className = 'dot' + (i===0?' active':'');
+  dot.onclick = () => goTestimonial(i);
+  testDots.appendChild(dot);
+});
+function goTestimonial(i) {
+  testPos = i;
+  testTrack.style.transform = `translateX(-${i * 384}px)`;
+  document.querySelectorAll('.slider-dots .dot').forEach((d,j) => d.classList.toggle('active', j===i));
+}
+setInterval(() => { testPos = (testPos+1) % testimonials.length; goTestimonial(testPos); }, 4500);
+
+// ===== SCROLL REVEAL =====
+const revealEls = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      // Trigger counter if it's a stat
+      e.target.querySelectorAll('[data-target]').forEach(animateCounter);
+    }
+  });
+}, { threshold: 0.15 });
+revealEls.forEach(el => observer.observe(el));
+
+// Also observe stats section directly
+const statsSection = document.getElementById('stats');
+const statsObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      document.querySelectorAll('[data-target]').forEach(animateCounter);
+      statsObserver.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.3 });
+statsObserver.observe(statsSection);
+
+// ===== TOAST =====
+function showToast(msg) {
+  const existing = document.querySelector('.toast');
+  if (existing) existing.remove();
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.textContent = msg;
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 2500);
+}
+
+// ===== SMOOTH SCROLL =====
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById('mobile-menu').classList.remove('open');
+  });
+});
+</script>
+</body>
+</html>
